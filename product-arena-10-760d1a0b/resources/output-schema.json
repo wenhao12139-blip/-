@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/literature-knowledge-graph/output-schema.json",
+  "title": "文献知识图谱构建结果",
+  "type": "object",
+  "required": ["case_id", "run", "corpus", "graph", "queries"],
+  "additionalProperties": true,
+  "properties": {
+    "case_id": {"type": "string", "description": "来自 /input/case.json 的用例标识"},
+    "run": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {"type": "string", "enum": ["success", "partial", "unable", "refused"]},
+        "status_reason": {"type": ["string", "null"], "description": "非 success 时说明原因与可人工接管位置"},
+        "material_notes": {"type": ["string", "null"], "description": "字段名确认、段落ID缺失、线性化歧义等说明"}
+      }
+    },
+    "corpus": {
+      "type": "array",
+      "description": "各论文元数据，root DOI/标题/作者只属于第一篇",
+      "items": {
+        "type": "object",
+        "required": ["source_id", "title"],
+        "properties": {
+          "source_id": {"type": "string", "description": "primary / secondary 或题目给定标识"},
+          "doi": {"type": ["string", "null"]},
+          "title": {"type": "string"},
+          "authors": {"type": "array", "items": {"type": "string"}},
+          "license": {"type": ["string", "null"]},
+          "source_hash": {"type": ["string", "null"]},
+          "material_file": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "graph": {
+      "type": "object",
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["node_id", "canonical_label", "entity_type"],
+            "properties": {
+              "node_id": {"type": "string", "description": "图谱内稳定唯一标识，如 n001"},
+              "canonical_label": {"type": "string", "description": "规范化主名"},
+              "entity_type": {"type": "string", "description": "受控实体类型，见 entity-types.md"},
+              "aliases": {"type": "array", "items": {"type": "string"}},
+              "mentions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["source_id", "paragraph_id", "surface", "quote"],
+                  "properties": {
+                    "source_id": {"type": "string"},
+                    "paragraph_id": {"type": "string", "description": "组织方 JATS 段落 ID，不是页码"},
+                    "surface": {"type": "string", "description": "原文表面形式"},
+                    "quote": {"type": "string", "description": "逐字短引"},
+                    "origin": {"type": "string", "enum": ["stated", "transferred"], "description": "作者自述 / 他人转述"}
+                  }
+                }
+              },
+              "disambiguation": {"type": ["string", "null"], "description": "同名消歧说明"},
+              "status": {"type": "string", "enum": ["resolved", "ambiguous"]}
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["edge_id", "source", "target", "relation"],
+            "properties": {
+              "edge_id": {"type": "string"},
+              "source": {"type": "string", "description": "源节点 node_id"},
+              "target": {"type": "string", "description": "目标节点 node_id"},
+              "relation": {"type": "string", "description": "受控关系词，见 relation-vocabulary.md"},
+              "conditions": {"type": "array", "items": {"type": "string"}},
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["source_id", "paragraph_id", "quote"],
+                  "properties": {
+                    "source_id": {"type": "string"},
+                    "paragraph_id": {"type": "string"},
+                    "quote": {"type": "string"}
+                  }
+                }
+              },
+              "evidence_strength": {"type": "string", "enum": ["direct", "inference"]},
+              "status": {"type": "string", "enum": ["supported", "conflict", "unresolved"]}
+            }
+          }
+        }
+      }
+    },
+    "alignment": {
+      "type": "array",
+      "description": "跨篇实体对齐记录（合并依据与不得合并的冲突）",
+      "items": {
+        "type": "object",
+        "required": ["alignment_id", "nodes", "decision", "reason"],
+        "properties": {
+          "alignment_id": {"type": "string"},
+          "nodes": {"type": "array", "items": {"type": "string"}, "description": "涉及的 node_id"},
+          "decision": {"type": "string", "enum": ["merged", "kept_separate", "ambiguous"]},
+          "reason": {"type": "string", "description": "合并/不合并/待定的依据"},
+          "evidence": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "queries": {
+      "type": "array",
+      "minItems": 3,
+      "description": "至少 3 个实际执行的查询",
+      "items": {
+        "type": "object",
+        "required": ["query_id", "question", "result"],
+        "properties": {
+          "query_id": {"type": "string"},
+          "question": {"type": "string"},
+          "result": {
+            "type": "object",
+            "properties": {
+              "nodes": {"type": "array", "items": {"type": "string"}},
+              "edges": {"type": "array", "items": {"type": "string"}},
+              "evidence": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "unresolved": {"type": "array", "items": {"type": "string"}, "description": "无法确定的关系/结果"}
+        }
+      }
+    },
+    "unresolved": {"type": "array", "items": {"type": "string"}},
+    "conflicts": {"type": "array", "items": {"type": "string"}},
+    "change_log": {"type": "array", "items": {"type": "string"}}
+  }
+}
