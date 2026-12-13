@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/nanopublication-extractor/output-schema.json",
+  "title": "Nanopublication 抽取结果",
+  "type": "object",
+  "required": ["case_id", "run", "document", "nanopublications"],
+  "additionalProperties": true,
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "来自输入 /input/case.json 的用例标识"
+    },
+    "run": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success", "partial", "unable", "refused"],
+          "description": "运行状态"
+        },
+        "status_reason": {
+          "type": ["string", "null"],
+          "description": "非 success 时说明原因与可人工接管位置"
+        },
+        "material_notes": {
+          "type": ["string", "null"],
+          "description": "OCR、无文本层、页码偏移等材料层面说明"
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": {"type": "string", "description": "文档内部标识，供断言引用"},
+        "title": {"type": "string"},
+        "authors": {"type": "array", "items": {"type": "string"}},
+        "year": {"type": ["integer", "null"]},
+        "venue": {"type": ["string", "null"]},
+        "doi": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]},
+        "document_type": {
+          "type": "string",
+          "enum": ["research_article", "review", "preprint", "conference_paper", "report", "thesis", "book_chapter", "other"]
+        },
+        "source_file": {"type": ["string", "null"]},
+        "text_layer": {"type": "string", "enum": ["native", "ocr", "none"]},
+        "page_count": {"type": ["integer", "null"]}
+      }
+    },
+    "scope": {
+      "type": ["string", "null"],
+      "description": "本次拆解覆盖的任务范围与边界"
+    },
+    "nanopublications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "assertion", "provenance", "status"],
+        "properties": {
+          "id": {"type": "string", "description": "断言稳定标识，如 np-001"},
+          "assertion": {
+            "type": "object",
+            "required": ["text", "relation"],
+            "properties": {
+              "text": {"type": "string", "description": "单条可独立判真的断言，保留条件与限定"},
+              "subject": {
+                "type": ["object", "null"],
+                "properties": {
+                  "type": {"type": "string", "description": "受控实体类型，见 field-dictionary.md"},
+                  "label": {"type": "string"}
+                }
+              },
+              "relation": {"type": "string", "description": "受控关系词，见 relation-vocabulary.md"},
+              "object": {
+                "type": ["object", "null"],
+                "properties": {
+                  "type": {"type": "string"},
+                  "label": {"type": ["string", "null"]},
+                  "value": {"type": ["number", "string", "boolean", "null"]},
+                  "unit": {"type": ["string", "null"]}
+                }
+              },
+              "modality": {
+                "type": "string",
+                "enum": ["factual", "hypothesis", "prediction", "recommendation", "negative_result", "opinion"]
+              },
+              "conditions": {"type": "array", "items": {"type": "string"}},
+              "negation": {"type": "boolean"}
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["quote", "location", "evidence_type"],
+              "properties": {
+                "id": {"type": "string"},
+                "quote": {"type": "string", "description": "逐字引自原文的最小充分片段"},
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "page": {"type": ["integer", "null"]},
+                    "section": {"type": ["string", "null"]},
+                    "paragraph": {"type": ["integer", "null"]},
+                    "element": {"type": ["string", "null"], "description": "图/表/公式编号，如 Fig. 2B、Table 1、Eq. (3)"}
+                  }
+                },
+                "evidence_type": {
+                  "type": "string",
+                  "enum": ["direct_statement", "data_value", "figure", "table", "formula", "inference"]
+                }
+              }
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "required": ["source_id"],
+            "properties": {
+              "source_id": {"type": "string"},
+              "reference_locator": {"type": ["string", "null"]},
+              "derived_from_citation": {"type": ["string", "null"], "description": "断言来自本文引用文献时的被引文献标识"}
+            }
+          },
+          "confidence": {
+            "type": "object",
+            "properties": {
+              "level": {"type": "string", "enum": ["high", "medium", "low"]},
+              "basis": {
+                "type": "string",
+                "enum": ["exact_quote", "single_data_value", "multiple_observations", "author_inference", "figure_reading", "no_evidence"]
+              }
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["supported", "partial", "unsupported", "conflict"]
+          }
+        }
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "无法判断/未报告项"
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "断言与证据冲突项"
+    },
+    "change_log": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "关键修改记录"
+    }
+  }
+}
