@@ -1,0 +1,3 @@
+Synthetic illustration only
+In the test fixture, A feeds B. B inhibits C. A and B belong to module I.
+Revision request: change only the text of the label with ID 'caption' from 'Run 1' to 'Run 2'.

@@ -1,0 +1,16 @@
+{
+  "mode":"graph", "name":"network", "title":"Example   /   Control logic",
+  "width_mm":165, "dpi":300,
+  "evidence":{
+    "ab":{"file":"note.txt","locator":"line 2","quote":"A feeds B."},
+    "bc":{"file":"note.txt","locator":"line 2","quote":"B inhibits C."},
+    "set":{"file":"note.txt","locator":"line 2","quote":"A and B belong to module I."}
+  },
+  "groups":[{"id":"module","label":"Module I","members":["a","b"],"src":"set"}],
+  "nodes":[{"id":"a","label":"A","src":"ab","xy":[56,120],"w":130},
+           {"id":"b","label":"B","src":["ab","bc"],"xy":[290,120],"w":130},
+           {"id":"c","label":"C","src":"bc","xy":[542,120],"w":130}],
+  "edges":[{"id":"ab-flow","from":"a","to":"b","type":"flow","src":"ab"},
+           {"id":"bc-stop","from":"b","to":"c","type":"inhibit","src":"bc"}],
+  "keys":{"flow":"Feeds"}
+}

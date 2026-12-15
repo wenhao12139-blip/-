@@ -1,0 +1,6 @@
+{
+  "mode":"chart", "name":"offset", "title":"Example   /   Sensor offsets",
+  "plot":"line","width_mm":180, "dpi":300,
+  "table":{"file":"series.csv","x":"Time (s)","series":"Channel","y":"Offset (mm)"},
+  "xlabel":"Time (s)", "ylabel":"Offset (mm)"
+}

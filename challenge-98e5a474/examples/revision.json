@@ -1,0 +1,5 @@
+{
+  "mode":"edit","name":"revised","original":"original.svg",
+  "evidence":{"request":{"file":"note.txt","locator":"line 3","quote":"from 'Run 1' to 'Run 2'."}},
+  "edits":[{"id":"caption","field":"#text","old":"Run 1","new":"Run 2","reason":"Requested revision","src":"request"}]
+}
